@@ -1,0 +1,458 @@
+Debug: 267 53482 target.c:2573 target_read_u32(): address: 0x400ce1d0, value: 0xffffffff
+Debug: 268 53482 target.c:2573 target_read_u32(): address: 0x400ce1d4, value: 0x00000fff
+Debug: 269 53482 target.c:2573 target_read_u32(): address: 0x400ce1d8, value: 0x00000000
+Debug: 270 53482 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 271 53482 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000042
+Debug: 272 53483 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000000
+Debug: 273 53483 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 274 53483 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000004
+Debug: 275 53484 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000004
+Debug: 276 53484 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000004
+Debug: 277 53484 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000004
+Debug: 278 53484 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000004
+Debug: 279 53485 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000004
+Debug: 280 53485 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000004
+Debug: 281 53485 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 282 53485 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xffffffff
+Debug: 283 53486 target.c:2661 target_write_u32(): address: 0x400ce1d4, value: 0x00000fff
+Debug: 284 53486 target.c:2661 target_write_u32(): address: 0x400ce1d8, value: 0x00000000
+Debug: 285 53486 target.c:2573 target_read_u32(): address: 0x400ce1d0, value: 0xffffffff
+Debug: 286 53486 target.c:2573 target_read_u32(): address: 0x400ce1d4, value: 0x00000fff
+Debug: 287 53487 target.c:2573 target_read_u32(): address: 0x400ce1d8, value: 0x00000000
+Debug: 288 53487 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 289 53487 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 290 53487 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000000
+Debug: 291 53487 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 292 53488 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 293 53488 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 294 53488 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 295 53488 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 296 53489 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 297 53489 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000008
+Debug: 298 53489 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 299 53489 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 300 53490 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 301 53490 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 302 53490 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 303 53491 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 304 53491 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000010
+Debug: 305 53491 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 306 53491 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 307 53492 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 308 53492 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 309 53492 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 310 53493 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 311 53493 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000018
+Debug: 312 53493 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 313 53493 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 314 53494 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 315 53494 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 316 53494 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 317 53495 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 318 53495 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000020
+Debug: 319 53495 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 320 53495 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 321 53496 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 322 53496 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 323 53496 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 324 53496 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 325 53497 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000028
+Debug: 326 53497 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 327 53497 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 328 53498 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 329 53498 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 330 53498 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 331 53498 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 332 53499 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000030
+Debug: 333 53499 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 334 53499 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 335 53499 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 336 53500 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 337 53500 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 338 53500 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 339 53500 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000038
+Debug: 340 53501 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 341 53501 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 342 53501 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 343 53502 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 344 53502 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 345 53502 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 346 53503 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000040
+Debug: 347 53503 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 348 53503 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 349 53503 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 350 53504 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 351 53504 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 352 53504 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 353 53504 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000048
+Debug: 354 53505 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 355 53505 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 356 53505 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 357 53506 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 358 53506 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 359 53506 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 360 53506 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000050
+Debug: 361 53506 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 362 53507 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 363 53507 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 364 53507 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 365 53507 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 366 53508 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 367 53508 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000058
+Debug: 368 53508 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 369 53508 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 370 53509 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 371 53509 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 372 53509 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 373 53509 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 374 53510 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000060
+Debug: 375 53510 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 376 53510 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 377 53510 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 378 53511 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 379 53511 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 380 53511 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 381 53511 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000068
+Debug: 382 53512 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 383 53512 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 384 53512 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 385 53513 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 386 53513 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 387 53513 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 388 53513 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000070
+Debug: 389 53513 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 390 53514 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 391 53514 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 392 53514 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 393 53514 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 394 53515 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 395 53515 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000078
+Debug: 396 53515 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 397 53515 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 398 53516 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 399 53516 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 400 53516 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 401 53516 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 402 53517 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000080
+Debug: 403 53517 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 404 53517 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 405 53517 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 406 53518 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 407 53518 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 408 53518 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 409 53518 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000088
+Debug: 410 53519 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 411 53519 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 412 53519 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 413 53520 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 414 53520 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 415 53520 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 416 53520 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000090
+Debug: 417 53520 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 418 53521 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 419 53521 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 420 53521 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 421 53521 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 422 53521 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 423 53522 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000098
+Debug: 424 53522 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 425 53522 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 426 53522 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 427 53523 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 428 53523 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 429 53523 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 430 53523 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000000a0
+Debug: 431 53524 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 432 53524 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 433 53524 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 434 53525 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 435 53525 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 436 53525 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 437 53525 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000000a8
+Debug: 438 53525 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 439 53526 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 440 53526 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 441 53526 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 442 53526 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 443 53527 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 444 53527 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000000b0
+Debug: 445 53527 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 446 53527 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 447 53528 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 448 53528 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 449 53528 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 450 53528 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 451 53529 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000000b8
+Debug: 452 53529 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 453 53529 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 454 53529 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 455 53530 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 456 53530 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 457 53530 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 458 53530 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000000c0
+Debug: 459 53531 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 460 53531 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 461 53531 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 462 53532 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 463 53532 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 464 53532 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 465 53532 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000000c8
+Debug: 466 53532 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 467 53533 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 468 53533 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 469 53533 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 470 53533 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 471 53534 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 472 53534 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000000d0
+Debug: 473 53534 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 474 53534 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 475 53535 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 476 53535 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 477 53535 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 478 53535 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 479 53536 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000000d8
+Debug: 480 53536 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 481 53536 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 482 53536 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 483 53537 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 484 53537 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 485 53537 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 486 53537 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000000e0
+Debug: 487 53537 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 488 53538 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 489 53538 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 490 53538 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 491 53538 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 492 53539 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 493 53539 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000000e8
+Debug: 494 53539 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 495 53539 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 496 53540 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 497 53540 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 498 53540 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 499 53540 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 500 53540 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000000f0
+Debug: 501 53541 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 502 53541 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 503 53541 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 504 53542 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 505 53542 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 506 53542 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 507 53542 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000000f8
+Debug: 508 53542 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 509 53543 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 510 53543 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 511 53543 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 512 53543 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 513 53544 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 514 53544 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000100
+Debug: 515 53544 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 516 53544 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 517 53545 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 518 53545 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 519 53545 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 520 53545 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 521 53546 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000108
+Debug: 522 53546 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 523 53546 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 524 53546 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 525 53547 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 526 53547 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 527 53547 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 528 53547 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000110
+Debug: 529 53548 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 530 53548 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 531 53548 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 532 53549 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 533 53549 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 534 53549 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 535 53549 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000118
+Debug: 536 53549 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 537 53550 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 538 53550 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 539 53550 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 540 53550 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 541 53551 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 542 53551 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000120
+Debug: 543 53551 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 544 53551 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 545 53551 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 546 53552 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 547 53552 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 548 53552 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 549 53552 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000128
+Debug: 550 53553 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 551 53553 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 552 53553 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 553 53554 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 554 53554 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 555 53554 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 556 53554 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000130
+Debug: 557 53554 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 558 53554 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 559 53555 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 560 53555 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 561 53555 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 562 53555 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 563 53556 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000138
+Debug: 564 53556 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 565 53556 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 566 53556 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 567 53557 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 568 53557 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 569 53557 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 570 53557 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000140
+Debug: 571 53558 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 572 53558 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 573 53558 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 574 53559 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 575 53559 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 576 53559 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 577 53559 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000148
+Debug: 578 53559 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 579 53560 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 580 53560 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 581 53560 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 582 53560 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 583 53561 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 584 53561 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000150
+Debug: 585 53561 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 586 53561 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 587 53562 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 588 53562 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 589 53562 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 590 53562 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 591 53563 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000158
+Debug: 592 53563 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 593 53563 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 594 53563 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 595 53564 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 596 53564 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 597 53564 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 598 53564 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000160
+Debug: 599 53565 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 600 53565 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 601 53565 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 602 53566 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 603 53566 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 604 53566 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 605 53566 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000168
+Debug: 606 53566 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 607 53567 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 608 53567 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 609 53567 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 610 53567 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 611 53568 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 612 53568 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000170
+Debug: 613 53568 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 614 53568 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 615 53569 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 616 53569 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 617 53569 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 618 53569 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 619 53569 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000178
+Debug: 620 53570 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 621 53570 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 622 53570 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 623 53571 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 624 53571 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 625 53571 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 626 53571 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000180
+Debug: 627 53571 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 628 53572 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 629 53572 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 630 53572 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 631 53572 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 632 53572 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 633 53573 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000188
+Debug: 634 53573 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 635 53573 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 636 53573 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 637 53574 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 638 53574 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 639 53574 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 640 53574 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000190
+Debug: 641 53575 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 642 53575 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 643 53575 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 644 53575 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 645 53575 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 646 53576 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 647 53576 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x00000198
+Debug: 648 53576 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 649 53576 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 650 53577 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 651 53577 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 652 53577 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 653 53577 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 654 53578 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000001a0
+Debug: 655 53578 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 656 53578 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 657 53578 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 658 53579 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 659 53579 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 660 53579 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 661 53579 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000001a8
+Debug: 662 53579 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 663 53580 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 664 53580 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 665 53580 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 666 53580 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 667 53581 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 668 53581 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000001b0
+Debug: 669 53581 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 670 53581 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 671 53582 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 672 53582 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 673 53582 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 674 53582 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 675 53582 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000001b8
+Debug: 676 53583 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 677 53583 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 678 53583 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 679 53584 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 680 53584 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 681 53584 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 682 53584 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000001c0
+Debug: 683 53584 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 684 53585 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 685 53585 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 686 53585 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 687 53585 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 688 53585 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 689 53586 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000001c8
+Debug: 690 53586 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 691 53586 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 692 53586 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 693 53587 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 694 53587 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 695 53587 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 696 53587 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000001d0
+Debug: 697 53587 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 698 53588 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 699 53588 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 700 53588 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 701 53588 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 702 53589 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 703 53589 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000001d8
+Debug: 704 53589 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 705 53589 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 706 53590 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 707 53590 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 708 53590 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 709 53590 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 710 53591 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000001e0
+Debug: 711 53591 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 712 53591 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 713 53591 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 714 53592 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 715 53592 target.c:2661 target_write_u32(): address: 0x400ce104, value: 0x00000001
+Debug: 716 53592 target.c:2661 target_write_u32(): address: 0x400ce124, value: 0x000001ff
+Debug: 717 53592 target.c:2661 target_write_u32(): address: 0x400ce120, value: 0x000001e8
+Debug: 718 53593 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xfffffffe
+Debug: 719 53593 target.c:2354 target_write_buffer(): writing buffer of 8 byte at 0x400ce130
+Debug: 720 53593 target.c:2661 target_write_u32(): address: 0x400ce100, value: 0x00000001
+Debug: 721 53594 target.c:2573 target_read_u32(): address: 0x400ce3d0, value: 0x00000003
+Debug: 722 53594 target.c:2661 target_write_u32(): address: 0x400ce1d0, value: 0xffffffff
+Debug: 723 53594 target.c:2661 target_write_u32(): address: 0x400ce1d4, value: 0x00000fff
+Debug: 724 53594 target.c:2661 target_write_u32(): address: 0x400ce1d8, value: 0x00000000
