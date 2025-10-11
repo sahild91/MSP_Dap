@@ -1,11 +1,26 @@
-use serialport::{ DataBits, FlowControl, Parity, SerialPort, StopBits };
-use std::io::Write;
-use std::time::Duration;
-use crate::protocol::{ ProtocolHandler, SWDCommand };
-use tracing::{ info, debug, warn, error };
 use crate::models::*;
+use crate::protocol::{ ProtocolHandler, SWDCommand };
+use serialport::{ DataBits, FlowControl, Parity, SerialPort, StopBits };
+use std::io::{ Error as IoError, ErrorKind, Write };
+use std::time::{ Duration, Instant };
+use tracing::{ debug, error, info, warn };
 
 pub const TARGET_PID: u16 = 0x8055; // Change this to your specific device PID
+
+const FP_CTRL_ENABLE_BITS: u32 = 0x3;
+const FPB_ADDRESS_LIMIT: u32 = 0x1fff_ffff;
+const FPB_COMPARATORS: [u32; 8] = [
+    cortex_m::FP_COMP0,
+    cortex_m::FP_COMP1,
+    cortex_m::FP_COMP2,
+    cortex_m::FP_COMP3,
+    cortex_m::FP_COMP4,
+    cortex_m::FP_COMP5,
+    cortex_m::FP_COMP6,
+    cortex_m::FP_COMP7,
+];
+
+const DEFAULT_MONITOR_INTERVAL_MS: u64 = 500;
 
 pub fn is_device_connected(pid: u16) -> bool {
     let ports = serialport::available_ports().unwrap_or_else(|_| {
@@ -24,6 +39,17 @@ pub fn is_device_connected(pid: u16) -> bool {
 
 pub struct SerialLoader {
     port: Option<Box<dyn SerialPort>>,
+    cached_dhcsr: u32,
+}
+
+#[derive(Debug, Clone)]
+pub struct MonitorState {
+    pub dhcsr: u32,
+    pub dfsr: u32,
+    pub halted: bool,
+    pub pc: Option<u32>,
+    pub sp: Option<u32>,
+    pub xpsr: Option<u32>,
 }
 
 impl SerialLoader {
@@ -37,7 +63,10 @@ impl SerialLoader {
             debug!("Available serial ports:");
             if ports.is_empty() {
                 warn!("No serial ports found");
-                return Ok(SerialLoader { port: None });
+                return Ok(SerialLoader {
+                    port: None,
+                    cached_dhcsr: cortex_m::DBGKEY | cortex_m::C_DEBUGEN,
+                });
             }
             debug!("number of ports: {}", ports.len());
             let mut found_port_name = None;
@@ -57,7 +86,10 @@ impl SerialLoader {
                 Some(name) => name,
                 None => {
                     warn!("No matching USB serial port found");
-                    return Ok(SerialLoader { port: None });
+                    return Ok(SerialLoader {
+                        port: None,
+                        cached_dhcsr: cortex_m::DBGKEY | cortex_m::C_DEBUGEN,
+                    });
                 }
             }
         } else {
@@ -72,16 +104,16 @@ impl SerialLoader {
             .stop_bits(StopBits::One)
             .open()?;
 
-        Ok(SerialLoader { port: Some(port) })
+        Ok(SerialLoader {
+            port: Some(port),
+            cached_dhcsr: cortex_m::DBGKEY | cortex_m::C_DEBUGEN,
+        })
     }
 
     //close the port
     pub fn close(&mut self) -> Result<(), Box<dyn std::error::Error>> {
-        if let Some(ref mut port) = self.port {
-            // port.flush()?;
-            // port.clear(serialport::ClearBuffer::All)?;
-        }
         self.port = None;
+        self.cached_dhcsr = cortex_m::DBGKEY | cortex_m::C_DEBUGEN;
         // Port will be dropped when the struct is dropped
         debug!("Serial port closed successfully");
         Ok(())
@@ -119,47 +151,439 @@ impl SerialLoader {
             .stop_bits(StopBits::One)
             .open()?;
         self.port = Some(port);
+        self.cached_dhcsr = cortex_m::DBGKEY | cortex_m::C_DEBUGEN;
         info!("Reconnected to serial port: {}", final_port_name);
         Ok(())
     }
 
     /// Halt the Program
     pub fn halt(&mut self) -> Result<(), Box<dyn std::error::Error>> {
-        let command = ProtocolHandler::new(SWDCommand::Halt);
-        let port = self.get_port()?;
-        port.write_all(&command.write_frame())?;
-        port.flush()?;
+        if self.is_halted()? {
+            debug!("Target is already halted");
+            return Ok(());
+        }
 
-        // Wait for response
-        std::thread::sleep(Duration::from_millis(10));
+        self.refresh_dhcsr()?;
+        self.write_debug_halt_mask(cortex_m::C_HALT, 0)?;
+        self.wait_for_halt(Duration::from_secs(5))?;
+        self.set_maskints_for_halt()?;
+        self.clear_debug_fault_status()?;
+        info!("Target halted successfully");
+        Ok(())
+    }
 
-        // Read response to clear buffer
-        let mut buffer = [0; 256];
-        match port.read(&mut buffer) {
-            Ok(_) => debug!("Halt command response received"),
-            Err(e) => debug!("Halt command timeout: {}", e),
+    /// Check if target is halted
+    pub fn is_halted(&mut self) -> Result<bool, Box<dyn std::error::Error>> {
+        let dhcsr = self.refresh_dhcsr()?;
+        debug!("DHCSR: 0x{:08X}", dhcsr);
+        Ok((dhcsr & cortex_m::S_HALT) != 0)
+    }
+
+    /// Resume the Program
+    pub fn resume(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        if !self.is_halted()? {
+            debug!("Target already running");
+            self.set_maskints_for_run()?;
+            self.write_debug_halt_mask(
+                0,
+                cortex_m::C_HALT | cortex_m::C_STEP | cortex_m::C_MASKINTS
+            )?;
+            let interval = Duration::from_millis(DEFAULT_MONITOR_INTERVAL_MS.max(1));
+            info!("Monitoring target state every {} ms until it halts...", interval.as_millis());
+            return self.monitor_until_halt(interval, true);
+        }
+
+        let pc = self.read_pc_register()?;
+        info!("Current PC: 0x{:08X}", pc);
+        let hilo = if (pc & 0x2) != 0 {
+            cortex_m::FPCR_REPLACE_BKPT_HIGH
+        } else {
+            cortex_m::FPCR_REPLACE_BKPT_LOW
+        };
+        let fpcr_value = (pc & 0x1ffffffc) | hilo | 1;
+        info!("FPCR value for breakpoint check: 0x{:08X}", fpcr_value);
+
+        if self.has_breakpoint_at(fpcr_value)? {
+            info!("Breakpoint detected at PC, stepping over it...");
+            self.step(true)?;
+        } else {
+            self.clear_debug_fault_status()?;
+        }
+
+        self.set_maskints_for_run()?;
+        self.write_debug_halt_mask(0, cortex_m::C_HALT | cortex_m::C_STEP | cortex_m::C_MASKINTS)?;
+
+        let interval = Duration::from_millis(DEFAULT_MONITOR_INTERVAL_MS.max(1));
+        info!("Monitoring target state every {} ms until it halts...", interval.as_millis());
+        self.monitor_until_halt(interval, true)
+    }
+
+    // Helper: Single step one instruction
+    pub fn single_step(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        if !self.is_halted()? {
+            return Err("Target must be halted to single step".into());
+        }
+
+        self.refresh_dhcsr()?;
+        let mask_was_set = (self.cached_dhcsr & cortex_m::C_MASKINTS) != 0;
+
+        self.set_maskints_for_step()?;
+        self.write_debug_halt_mask(cortex_m::C_STEP, cortex_m::C_HALT)?;
+        self.wait_for_halt(Duration::from_millis(500))?;
+
+        if !mask_was_set {
+            self.set_maskints(false)?;
+        }
+
+        self.clear_halt()?;
+        let pc = self.read_pc_register()?;
+        info!("PC : 0x{:08X}", pc);
+        Ok(())
+    }
+
+    pub fn step(&mut self, handle_breakpoints: bool) -> Result<(), Box<dyn std::error::Error>> {
+        if !self.is_halted()? {
+            return Err(Self::make_error("Target must be halted before stepping"));
+        }
+
+        self.refresh_dhcsr()?;
+        let pc_raw = self.read_pc_register()?;
+        let pc_aligned = pc_raw & !0x1;
+        debug!("Preparing step from PC 0x{:08X}", pc_raw);
+
+        let mut temporarily_cleared_bp: Option<(u8, u32, u32)> = None;
+        if handle_breakpoints {
+            match self.find_breakpoint_by_address(pc_aligned) {
+                Ok(Some((slot, comp_addr, raw))) => {
+                    debug!("Temporarily disabling breakpoint slot {} (raw 0x{:08X})", slot, raw);
+                    self.write_word(comp_addr, 0)?;
+                    temporarily_cleared_bp = Some((slot, comp_addr, raw));
+                }
+                Ok(None) => {}
+                Err(e) => warn!("Failed to inspect breakpoints before step: {}", e),
+            }
+        }
+
+        let mut step_result = (|| -> Result<(), Box<dyn std::error::Error>> {
+            let bkpt_inst_found = self
+                .read_u16(pc_aligned)
+                .map(|insn| (insn & 0xff00) == 0xbe00)
+                .unwrap_or(false);
+
+            if bkpt_inst_found {
+                debug!("BKPT instruction detected at 0x{:08X}; skipping", pc_aligned);
+                let next_pc = pc_aligned.wrapping_add(2) | 0x1;
+                self.write_register(registers::PC, next_pc)?;
+                self.clear_debug_fault_status()?;
+                return Ok(());
+            }
+
+            let mask_was_set = (self.cached_dhcsr & cortex_m::C_MASKINTS) != 0;
+            self.set_maskints_for_step()?;
+            self.write_debug_halt_mask(cortex_m::C_STEP, cortex_m::C_HALT)?;
+            self.wait_for_halt(Duration::from_millis(500))?;
+
+            if !mask_was_set {
+                self.set_maskints(false)?;
+            }
+
+            self.clear_halt()?;
+            Ok(())
+        })();
+
+        if let Some((slot, comp_addr, raw)) = temporarily_cleared_bp {
+            if let Err(e) = self.write_word(comp_addr, raw) {
+                warn!("Failed to restore breakpoint slot {} after step: {}", slot, e);
+                if step_result.is_ok() {
+                    step_result = Err(e);
+                }
+            } else {
+                debug!("Restored breakpoint slot {} after step (value 0x{:08X})", slot, raw);
+            }
+        }
+
+        if step_result.is_ok() {
+            let new_pc = self.read_pc_register()?;
+            info!("PC after step: 0x{:08X}", new_pc);
+        }
+
+        step_result
+    }
+
+    pub fn capture_state(&mut self) -> Result<MonitorState, Box<dyn std::error::Error>> {
+        let dhcsr = self.refresh_dhcsr()?;
+        let dfsr = self.read_word(cortex_m::NVIC_DFSR)?;
+        let halted = (dhcsr & cortex_m::S_HALT) != 0;
+
+        let mut state = MonitorState {
+            dhcsr,
+            dfsr,
+            halted,
+            pc: None,
+            sp: None,
+            xpsr: None,
+        };
+
+        if halted {
+            state.pc = Some(self.read_pc_register()?);
+            state.sp = Some(self.read_register(registers::SP)?);
+            state.xpsr = Some(self.read_register(registers::XPSR)?);
+        }
+
+        Ok(state)
+    }
+
+    pub fn monitor_until_halt(
+        &mut self,
+        interval: Duration,
+        include_running: bool
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let start = Instant::now();
+        let sleep_with = if interval.is_zero() { Duration::from_millis(1) } else { interval };
+
+        loop {
+            match self.capture_state() {
+                Ok(snapshot) => {
+                    Self::log_monitor_snapshot(
+                        &snapshot,
+                        start.elapsed().as_secs_f32(),
+                        include_running
+                    );
+                    if snapshot.halted {
+                        info!(
+                            "Target halted after {:.3}s – stopping monitor",
+                            start.elapsed().as_secs_f32()
+                        );
+                        break;
+                    }
+                }
+                Err(err) => warn!("Monitor sample failed: {}", err),
+            }
+
+            std::thread::sleep(sleep_with);
         }
 
         Ok(())
     }
 
-    /// Resume the Program
-    pub fn resume(&mut self) -> Result<(), Box<dyn std::error::Error>> {
-        let command = ProtocolHandler::new(SWDCommand::Resume);
-        let port = self.get_port()?;
-        port.write_all(&command.write_frame())?;
-        port.flush()?;
-        // Wait for response
-        std::thread::sleep(Duration::from_millis(10));
-        // Read response to clear buffer
-        let mut buffer = [0; 256];
-        match port.read(&mut buffer) {
-            Ok(_) => {
-                debug!("Resume command response received");
+    fn log_monitor_snapshot(snapshot: &MonitorState, elapsed_secs: f32, include_running: bool) {
+        let reason = Self::decode_dfsr_flags(snapshot.dfsr);
+        if snapshot.halted {
+            let pc = Self::format_optional_hex(snapshot.pc);
+            let sp = Self::format_optional_hex(snapshot.sp);
+            let xpsr = Self::format_optional_hex(snapshot.xpsr);
+            info!(
+                "[{elapsed:7.3}s] HALTED pc={pc} sp={sp} xpsr={xpsr} dhcsr=0x{dhcsr:08X} dfsr=0x{dfsr:08X} reason={reason}",
+                elapsed = elapsed_secs,
+                pc = pc.as_str(),
+                sp = sp.as_str(),
+                xpsr = xpsr.as_str(),
+                dhcsr = snapshot.dhcsr,
+                dfsr = snapshot.dfsr,
+                reason = reason.as_str()
+            );
+        } else if include_running {
+            info!(
+                "[{elapsed:7.3}s] RUNNING dhcsr=0x{dhcsr:08X} dfsr=0x{dfsr:08X} reason={reason}",
+                elapsed = elapsed_secs,
+                dhcsr = snapshot.dhcsr,
+                dfsr = snapshot.dfsr,
+                reason = reason.as_str()
+            );
+        }
+    }
+
+    fn format_optional_hex(value: Option<u32>) -> String {
+        value.map(|v| format!("0x{v:08X}")).unwrap_or_else(|| "--".to_string())
+    }
+
+    fn decode_dfsr_flags(dfsr: u32) -> String {
+        let mut reasons = Vec::new();
+        if (dfsr & cortex_m::DFSR_HALTED) != 0 {
+            reasons.push("HALTED");
+        }
+        if (dfsr & cortex_m::DFSR_BKPT) != 0 {
+            reasons.push("BKPT");
+        }
+        if (dfsr & cortex_m::DFSR_DWTTRAP) != 0 {
+            reasons.push("DWTTRAP");
+        }
+        if (dfsr & cortex_m::DFSR_VCATCH) != 0 {
+            reasons.push("VCATCH");
+        }
+        if (dfsr & cortex_m::DFSR_EXTERNAL) != 0 {
+            reasons.push("EXTERNAL");
+        }
+
+        if reasons.is_empty() {
+            "none".to_string()
+        } else {
+            reasons.join("|")
+        }
+    }
+
+    fn refresh_dhcsr(&mut self) -> Result<u32, Box<dyn std::error::Error>> {
+        let dhcsr = self.read_word(cortex_m::DCB_DHCSR)?;
+        let control = dhcsr & 0x0000ffff;
+        self.cached_dhcsr = cortex_m::DBGKEY | cortex_m::C_DEBUGEN | control;
+        Ok(dhcsr)
+    }
+
+    fn write_debug_halt_mask(
+        &mut self,
+        mask_on: u32,
+        mask_off: u32
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        const STATUS_MASK: u32 = 0xffff << 16;
+
+        self.cached_dhcsr &= !(STATUS_MASK | mask_off);
+        self.cached_dhcsr |= cortex_m::DBGKEY | cortex_m::C_DEBUGEN | mask_on;
+        self.write_word(cortex_m::DCB_DHCSR, self.cached_dhcsr)
+    }
+
+    fn wait_for_halt(&mut self, timeout: Duration) -> Result<(), Box<dyn std::error::Error>> {
+        let deadline = Instant::now() + timeout;
+        loop {
+            let dhcsr = self.refresh_dhcsr()?;
+            if (dhcsr & cortex_m::S_HALT) != 0 {
+                return Ok(());
             }
-            Err(e) => debug!("Resume command timeout: {}", e),
+            if Instant::now() > deadline {
+                return Err("Timeout waiting for target to halt".into());
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+
+    fn set_maskints(&mut self, mask: bool) -> Result<(), Box<dyn std::error::Error>> {
+        let currently_masked = (self.cached_dhcsr & cortex_m::C_MASKINTS) != 0;
+        if currently_masked == mask {
+            return Ok(());
+        }
+
+        if mask {
+            self.write_debug_halt_mask(cortex_m::C_MASKINTS, 0)
+        } else {
+            self.write_debug_halt_mask(0, cortex_m::C_MASKINTS)
+        }
+    }
+
+    fn set_maskints_for_halt(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        self.set_maskints(false)
+    }
+
+    fn set_maskints_for_run(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        self.set_maskints(false)
+    }
+
+    fn set_maskints_for_step(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        self.set_maskints(true)
+    }
+
+    fn clear_debug_fault_status(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        let dfsr = self.read_word(cortex_m::NVIC_DFSR)?;
+        if dfsr != 0 {
+            self.write_word(cortex_m::NVIC_DFSR, dfsr)?;
         }
         Ok(())
+    }
+
+    fn clear_halt(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        self.write_debug_halt_mask(cortex_m::C_HALT, cortex_m::C_STEP)?;
+        self.clear_debug_fault_status()
+    }
+
+    // Helper: Check if breakpoint exists at address
+    fn has_breakpoint_at(
+        &mut self,
+        encoded_value: u32
+    ) -> Result<bool, Box<dyn std::error::Error>> {
+        let mask = encoded_value & !0x1;
+
+        for comp_addr in FPB_COMPARATORS {
+            let comp_value = self.read_word(comp_addr)?;
+            if (comp_value & 0x1) == 1 && (comp_value & !0x1) == mask {
+                return Ok(true);
+            }
+        }
+
+        Ok(false)
+    }
+
+    fn find_breakpoint_by_address(
+        &mut self,
+        address: u32
+    ) -> Result<Option<(u8, u32, u32)>, Box<dyn std::error::Error>> {
+        let encoded = match Self::encode_breakpoint_value(address) {
+            Ok(value) => value,
+            Err(_) => {
+                return Ok(None);
+            }
+        };
+        let mask = encoded & !0x1;
+
+        for (idx, comp_addr) in FPB_COMPARATORS.iter().enumerate() {
+            let comp_value = self.read_word(*comp_addr)?;
+            if (comp_value & 0x1) == 1 && (comp_value & !0x1) == mask {
+                return Ok(Some((idx as u8, *comp_addr, comp_value)));
+            }
+        }
+
+        Ok(None)
+    }
+
+    fn ensure_fpb_enabled(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        let ctrl = self.read_word(cortex_m::FP_CTRL)?;
+        if (ctrl & FP_CTRL_ENABLE_BITS) != FP_CTRL_ENABLE_BITS {
+            let new_value = (ctrl & !FP_CTRL_ENABLE_BITS) | FP_CTRL_ENABLE_BITS;
+            self.write_word(cortex_m::FP_CTRL, new_value)?;
+            info!("FPB enabled (FP_CTRL=0x{:08X})", new_value);
+        }
+        Ok(())
+    }
+
+    fn comparator_address(slot: u8) -> Result<u32, Box<dyn std::error::Error>> {
+        FPB_COMPARATORS.get(slot as usize)
+            .copied()
+            .ok_or_else(|| {
+                Self::make_error(
+                    format!(
+                        "Comparator slot {} out of range (0-{})",
+                        slot,
+                        FPB_COMPARATORS.len() - 1
+                    )
+                )
+            })
+    }
+
+    fn encode_breakpoint_value(address: u32) -> Result<u32, Box<dyn std::error::Error>> {
+        if (address & 0x1) != 0 {
+            return Err(Self::make_error("Breakpoint address must be halfword-aligned (even)"));
+        }
+        if address > FPB_ADDRESS_LIMIT {
+            return Err(Self::make_error("Breakpoint address exceeds FPB addressable range"));
+        }
+
+        let hilo = if (address & 0x2) != 0 {
+            cortex_m::FPCR_REPLACE_BKPT_HIGH
+        } else {
+            cortex_m::FPCR_REPLACE_BKPT_LOW
+        };
+
+        Ok((address & 0x1fff_fffc) | hilo | 1)
+    }
+
+    pub fn decode_breakpoint_raw(raw: u32) -> Option<u32> {
+        if (raw & 0x1) == 0 {
+            return None;
+        }
+        let base = raw & 0x1fff_fffc;
+        let is_high = (raw & cortex_m::FPCR_REPLACE_BKPT_HIGH) != 0;
+        Some(if is_high { base | 0x2 } else { base })
+    }
+
+    fn make_error(message: impl Into<String>) -> Box<dyn std::error::Error> {
+        Box::new(IoError::new(ErrorKind::Other, message.into()))
     }
 
     /// Write to memory-mapped register (equivalent to OpenOCD's mww command)
@@ -255,7 +679,9 @@ impl SerialLoader {
     }
 
     pub fn read_word(&mut self, address: u32) -> Result<u32, Box<dyn std::error::Error>> {
-        let command = ProtocolHandler::new(SWDCommand::ReadWord { start_address: address });
+        let command = ProtocolHandler::new(SWDCommand::ReadWord {
+            start_address: address,
+        });
         debug!("Reading word from address 0x{:08X}", address);
         let port = self.get_port()?;
         port.write_all(&command.write_frame())?;
@@ -390,15 +816,118 @@ impl SerialLoader {
         Ok(value)
     }
 
-    pub fn set_breakpoint(&mut self, _address: u32) -> Result<(), Box<dyn std::error::Error>> {
-        // FPB Registers
-        const FPB_CTRL: u32 = 0xe0002000; // (Control register)
-        const FP_COMP0: u32 = 0xe0002008; // (Comparator 0)
-        const FP_COMP1: u32 = 0xe000200c; // (Comparator 1)
-        const FP_COMP2: u32 = 0xe0002014; // (Comparator 2)
-        const FP_COMP3: u32 = 0xe000201c; // (Comparator 3)
+    fn read_u16(&mut self, address: u32) -> Result<u16, Box<dyn std::error::Error>> {
+        let bytes = self.read_bytes(address, 2)?;
+        if bytes.len() < 2 {
+            return Err(Self::make_error("Failed to read 16-bit value"));
+        }
+        Ok(u16::from_le_bytes([bytes[0], bytes[1]]))
+    }
 
-        todo!("Implement set_breakpoint method");
+    pub fn write_register(
+        &mut self,
+        reg_index: u32,
+        value: u32
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        const DCRSR_ADDR: u32 = cortex_m::DCB_DCRSR;
+        const DCRDR_ADDR: u32 = cortex_m::DCB_DCRDR;
+
+        debug!("Writing register index 0x{:02X} with value 0x{:08X}", reg_index, value);
+        self.write_word(DCRDR_ADDR, value)?;
+        self.write_word(DCRSR_ADDR, reg_index | cortex_m::DCRSR_WNR)?;
+        std::thread::sleep(Duration::from_millis(10));
+        Ok(())
+    }
+
+    pub fn list_breakpoints(&mut self) -> Result<Vec<(u8, u32)>, Box<dyn std::error::Error>> {
+        self.ensure_fpb_enabled()?;
+        let mut slots = Vec::with_capacity(FPB_COMPARATORS.len());
+        for (idx, comp_addr) in FPB_COMPARATORS.iter().enumerate() {
+            let value = self.read_word(*comp_addr)?;
+            slots.push((idx as u8, value));
+        }
+        Ok(slots)
+    }
+
+    pub fn set_breakpoint(
+        &mut self,
+        address: u32,
+        slot: Option<u8>
+    ) -> Result<(u8, u32), Box<dyn std::error::Error>> {
+        self.ensure_fpb_enabled()?;
+        let encoded = Self::encode_breakpoint_value(address)?;
+        let mask = encoded & !0x1;
+
+        if let Some(slot) = slot {
+            let comp_addr = Self::comparator_address(slot)?;
+            let current = self.read_word(comp_addr)?;
+            if (current & 0x1) == 1 && (current & !0x1) != mask {
+                return Err(
+                    Self::make_error(
+                        format!(
+                            "Slot {} already in use (value=0x{:08X}). Use --clear first",
+                            slot,
+                            current
+                        )
+                    )
+                );
+            }
+            self.write_word(comp_addr, encoded)?;
+            return Ok((slot, encoded));
+        }
+
+        let mut free_slot: Option<(u8, u32)> = None;
+        for (idx, comp_addr) in FPB_COMPARATORS.iter().enumerate() {
+            let current = self.read_word(*comp_addr)?;
+            if (current & 0x1) == 1 {
+                if (current & !0x1) == mask {
+                    return Ok((idx as u8, current));
+                }
+                continue;
+            }
+            if free_slot.is_none() {
+                free_slot = Some((idx as u8, *comp_addr));
+            }
+        }
+
+        let (slot_idx, comp_addr) = free_slot.ok_or_else(||
+            Self::make_error("No free FPB comparator slots available")
+        )?;
+        self.write_word(comp_addr, encoded)?;
+        Ok((slot_idx, encoded))
+    }
+
+    pub fn clear_breakpoint(
+        &mut self,
+        slot: Option<u8>,
+        address: Option<u32>
+    ) -> Result<(u8, Option<u32>), Box<dyn std::error::Error>> {
+        self.ensure_fpb_enabled()?;
+
+        let target_slot = if let Some(slot) = slot {
+            slot
+        } else if let Some(address) = address {
+            let encoded = Self::encode_breakpoint_value(address)?;
+            let mask = encoded & !0x1;
+            let mut found: Option<u8> = None;
+            for (idx, comp_addr) in FPB_COMPARATORS.iter().enumerate() {
+                let current = self.read_word(*comp_addr)?;
+                if (current & 0x1) == 1 && (current & !0x1) == mask {
+                    found = Some(idx as u8);
+                    break;
+                }
+            }
+            found.ok_or_else(|| Self::make_error("No active breakpoint matching that address"))?
+        } else {
+            return Err(
+                Self::make_error("Specify a slot (--slot) or address when clearing a breakpoint")
+            );
+        };
+
+        let comp_addr = Self::comparator_address(target_slot)?;
+        let raw_before = self.read_word(comp_addr)?;
+        self.write_word(comp_addr, 0)?;
+        Ok((target_slot, Self::decode_breakpoint_raw(raw_before)))
     }
 
     fn software_crc(data: &[u8], length: usize) -> [u8; 4] {

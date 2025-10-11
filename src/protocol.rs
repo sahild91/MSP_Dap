@@ -1,6 +1,6 @@
+use crc::{Crc, *};
 use std::result;
 use tracing::debug;
-use crc::{ Crc, * };
 
 pub enum SWDCommand {
     Halt,
@@ -61,7 +61,11 @@ impl ProtocolHandler {
         for i in 2..length - 3 {
             crc ^= data[i];
             for _ in 0..8 {
-                crc = if (crc & 0x80) != 0 { (crc << 1) ^ 0x07 } else { crc << 1 }; // Polynomial 0x07
+                crc = if (crc & 0x80) != 0 {
+                    (crc << 1) ^ 0x07
+                } else {
+                    crc << 1
+                }; // Polynomial 0x07
             }
         }
         crc
@@ -104,7 +108,10 @@ impl ProtocolHandler {
                 let crc = Self::compute_crc(&data, data_len);
                 data[data_len - 3] = crc; // Replace the placeholder with the computed CRC
             }
-            SWDCommand::ReadBytes { start_address, length } => {
+            SWDCommand::ReadBytes {
+                start_address,
+                length,
+            } => {
                 // Frame Format: ff f9 len0 len1 cmd addr0 addr1 addr2 addr3 crc f5 e7
                 if *length > (Self::MAX_DATA_LENGTH as u32) {
                     panic!("Length exceeds maximum allowed value");
@@ -151,7 +158,10 @@ impl ProtocolHandler {
                 let crc = Self::compute_crc(&data, data_len);
                 data[data_len - 3] = crc; // Replace the placeholder with the computed CRC
             }
-            SWDCommand::ReadWords { start_address, length } => {
+            SWDCommand::ReadWords {
+                start_address,
+                length,
+            } => {
                 if *length * (Self::WORD_SIZE as u32) * u8::BITS > (Self::MAX_DATA_LENGTH as u32) {
                     panic!("Length exceeds maximum allowed value");
                 }
@@ -177,7 +187,10 @@ impl ProtocolHandler {
                 let crc = Self::compute_crc(&data, data_len);
                 data[data_len - 3] = crc; // Replace the placeholder with the computed CRC
             }
-            SWDCommand::WriteWord { write_address: start_address, write_data } => {
+            SWDCommand::WriteWord {
+                write_address: start_address,
+                write_data,
+            } => {
                 // check data is is not larger than MAX_DATA_LENGTH
                 if write_data.len() > Self::MAX_DATA_LENGTH {
                     panic!("Data length exceeds maximum allowed value");
@@ -205,7 +218,10 @@ impl ProtocolHandler {
                 let crc = Self::compute_crc(&data, data_len);
                 data[data_len - 3] = crc;
             }
-            SWDCommand::WriteBytes { write_address: start_address, write_data } => {
+            SWDCommand::WriteBytes {
+                write_address: start_address,
+                write_data,
+            } => {
                 // check data is is not larger than MAX_DATA_LENGTH
                 if write_data.len() > Self::MAX_DATA_LENGTH {
                     panic!("Data length exceeds maximum allowed value");
@@ -247,27 +263,26 @@ impl ProtocolHandler {
             // );
         }
         match &self.command {
-            SWDCommand::Halt => {
-                match data[Self::ACK_OFFSET] {
-                    Self::HALT_ACK => Ok(vec![Self::HALT_ACK]),
-                    Self::HALT_ERROR => Err("Halt command failed".to_string()),
-                    _ => Err("Unknown response to Halt command".to_string()),
-                }
-            }
-            SWDCommand::Resume => {
-                match data[Self::ACK_OFFSET] {
-                    Self::RESUME_ACK => Ok(vec![Self::RESUME_ACK]),
-                    Self::RESUME_ERROR => Err("Halt command failed".to_string()),
-                    _ => Err("Unknown response to Halt command".to_string()),
-                }
-            }
-            SWDCommand::ReadBytes { start_address: _, length: data_length } => {
+            SWDCommand::Halt => match data[Self::ACK_OFFSET] {
+                Self::HALT_ACK => Ok(vec![Self::HALT_ACK]),
+                Self::HALT_ERROR => Err("Halt command failed".to_string()),
+                _ => Err("Unknown response to Halt command".to_string()),
+            },
+            SWDCommand::Resume => match data[Self::ACK_OFFSET] {
+                Self::RESUME_ACK => Ok(vec![Self::RESUME_ACK]),
+                Self::RESUME_ERROR => Err("Halt command failed".to_string()),
+                _ => Err("Unknown response to Halt command".to_string()),
+            },
+            SWDCommand::ReadBytes {
+                start_address: _,
+                length: data_length,
+            } => {
                 match data[Self::ACK_OFFSET] {
                     Self::READ_ACK => {
-                        let result =
-                            data[
+                        let result = data[
                                 Self::ACK_OFFSET + 1..Self::ACK_OFFSET + (*data_length as usize) + 1 // Extract the data bytes
-                            ].to_vec();
+                            ]
+                            .to_vec();
                         Ok(result)
                     }
                     Self::READ_ERROR => Err("Read command failed".to_string()),
@@ -285,33 +300,38 @@ impl ProtocolHandler {
                     _ => Err("Unknown response to Read command".to_string()),
                 }
             }
-            SWDCommand::ReadWords { start_address: _, length: data_length } => {
+            SWDCommand::ReadWords {
+                start_address: _,
+                length: data_length,
+            } => {
                 match data[Self::ACK_OFFSET] {
                     Self::READ_ACK => {
-                        let result =
-                            data[
+                        let result = data[
                                 Self::ACK_OFFSET + 1..Self::ACK_OFFSET + (*data_length as usize) + 1 // Extract the data bytes
-                            ].to_vec();
+                            ]
+                            .to_vec();
                         Ok(result)
                     }
                     Self::READ_ERROR => Err("Read command failed".to_string()),
                     _ => Err("Unknown response to Read command".to_string()),
                 }
             }
-            SWDCommand::WriteWord { write_address: _, write_data: _ } => {
-                match data[Self::ACK_OFFSET] {
-                    Self::WRITE_ACK => { Ok(vec![Self::WRITE_ACK]) }
-                    Self::WRITE_ERROR => Err("Write command failed".to_string()),
-                    _ => Err("Unknown response to Write command".to_string()),
-                }
-            }
-            SWDCommand::WriteBytes { write_address: _, write_data: _ } => {
-                match data[Self::ACK_OFFSET] {
-                    Self::WRITE_ACK => { Ok(vec![Self::WRITE_ACK]) }
-                    Self::WRITE_ERROR => Err("Write command failed".to_string()),
-                    _ => Err("Unknown response to Write command".to_string()),
-                }
-            }
+            SWDCommand::WriteWord {
+                write_address: _,
+                write_data: _,
+            } => match data[Self::ACK_OFFSET] {
+                Self::WRITE_ACK => Ok(vec![Self::WRITE_ACK]),
+                Self::WRITE_ERROR => Err("Write command failed".to_string()),
+                _ => Err("Unknown response to Write command".to_string()),
+            },
+            SWDCommand::WriteBytes {
+                write_address: _,
+                write_data: _,
+            } => match data[Self::ACK_OFFSET] {
+                Self::WRITE_ACK => Ok(vec![Self::WRITE_ACK]),
+                Self::WRITE_ERROR => Err("Write command failed".to_string()),
+                _ => Err("Unknown response to Write command".to_string()),
+            },
         }
     }
 }

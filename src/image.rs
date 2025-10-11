@@ -11,7 +11,11 @@
 //! The goal is conceptual parity (not a line-by-line translation) while keeping
 //! a Rust-friendly, safe API.
 
-use std::{ fs::File, io::{ Read, BufRead, BufReader }, path::Path };
+use std::{
+    fs::File,
+    io::{BufRead, BufReader, Read},
+    path::Path,
+};
 
 // (Optional) tracing could be used for debug logs; currently not emitting logs.
 // use tracing::debug;
@@ -89,7 +93,11 @@ impl Image {
 
     /// Add a section (used in Builder mode or unit tests).
     pub fn add_section(&mut self, base: u64, data: Vec<u8>, flags: u64) {
-        self.sections.push(ImageSection { base_address: base, data, flags });
+        self.sections.push(ImageSection {
+            base_address: base,
+            data,
+            flags,
+        });
     }
 
     pub fn num_sections(&self) -> usize {
@@ -101,9 +109,12 @@ impl Image {
         &self,
         section_index: usize,
         offset: u32,
-        size: u32
+        size: u32,
     ) -> Result<&[u8], ImageError> {
-        let section = self.sections.get(section_index).ok_or(ImageError::SectionOutOfRange)?;
+        let section = self
+            .sections
+            .get(section_index)
+            .ok_or(ImageError::SectionOutOfRange)?;
         let end = (offset as usize) + (size as usize);
         if end > section.data.len() {
             return Err(ImageError::ReadPastEnd);
@@ -115,12 +126,18 @@ impl Image {
 /// Errors for image handling.
 #[derive(thiserror::Error, Debug)]
 pub enum ImageError {
-    #[error("I/O error: {0}")] Io(#[from] std::io::Error),
-    #[error("Unsupported or unknown image type")] UnknownType,
-    #[error("Image format error: {0}")] Format(String),
-    #[error("Checksum mismatch / invalid record")] Checksum,
-    #[error("Section index out of range")] SectionOutOfRange,
-    #[error("Read beyond section bounds")] ReadPastEnd,
+    #[error("I/O error: {0}")]
+    Io(#[from] std::io::Error),
+    #[error("Unsupported or unknown image type")]
+    UnknownType,
+    #[error("Image format error: {0}")]
+    Format(String),
+    #[error("Checksum mismatch / invalid record")]
+    Checksum,
+    #[error("Section index out of range")]
+    SectionOutOfRange,
+    #[error("Read beyond section bounds")]
+    ReadPastEnd,
 }
 
 /// Autodetect image type by peeking first few bytes.
@@ -147,8 +164,9 @@ fn autodetect<P: AsRef<Path>>(path: P) -> Result<ImageType, ImageError> {
 pub fn open_image<P: AsRef<Path>>(path: P, type_hint: Option<&str>) -> Result<Image, ImageError> {
     let path_ref = path.as_ref();
     let img_type = match type_hint {
-        Some(s) if !s.is_empty() && s.to_ascii_lowercase() != "auto" =>
-            ImageType::from_str_forced(s).ok_or(ImageError::UnknownType)?,
+        Some(s) if !s.is_empty() && s.to_ascii_lowercase() != "auto" => {
+            ImageType::from_str_forced(s).ok_or(ImageError::UnknownType)?
+        }
         _ => autodetect(path_ref)?,
     };
 
@@ -158,8 +176,9 @@ pub fn open_image<P: AsRef<Path>>(path: P, type_hint: Option<&str>) -> Result<Im
         ImageType::Elf => load_elf(path_ref),
         ImageType::SRecord => load_srec(path_ref),
         ImageType::Builder => Ok(Image::new(ImageType::Builder)),
-        ImageType::Memory =>
-            Err(ImageError::Format("Memory pseudo image not supported for file open".into())),
+        ImageType::Memory => Err(ImageError::Format(
+            "Memory pseudo image not supported for file open".into(),
+        )),
     }
 }
 
@@ -187,9 +206,10 @@ fn load_intel_hex(path: &Path) -> Result<Image, ImageError> {
             continue;
         }
         if !line.starts_with(':') {
-            return Err(
-                ImageError::Format(format!("Invalid Intel HEX line (missing colon): {}", line))
-            );
+            return Err(ImageError::Format(format!(
+                "Invalid Intel HEX line (missing colon): {}",
+                line
+            )));
         }
         // :llaaaatt[dd...]cc
         if line.len() < 11 {
@@ -197,41 +217,35 @@ fn load_intel_hex(path: &Path) -> Result<Image, ImageError> {
         }
         let bytes = line[1..].as_bytes();
         // Parse length
-        let ll = u8
-            ::from_str_radix(std::str::from_utf8(&bytes[0..2]).unwrap(), 16)
+        let ll = u8::from_str_radix(std::str::from_utf8(&bytes[0..2]).unwrap(), 16)
             .map_err(|_| ImageError::Format("Bad length".into()))?;
-        let addr = u16
-            ::from_str_radix(std::str::from_utf8(&bytes[2..6]).unwrap(), 16)
+        let addr = u16::from_str_radix(std::str::from_utf8(&bytes[2..6]).unwrap(), 16)
             .map_err(|_| ImageError::Format("Bad address".into()))?;
-        let rectype = u8
-            ::from_str_radix(std::str::from_utf8(&bytes[6..8]).unwrap(), 16)
+        let rectype = u8::from_str_radix(std::str::from_utf8(&bytes[6..8]).unwrap(), 16)
             .map_err(|_| ImageError::Format("Bad rectype".into()))?;
         let data_chars = (ll as usize) * 2;
         let expected_len = 9 + data_chars; // ll(2)+addr(4)+type(2)+data + checksum(2) colon excluded
         if line.len() < expected_len + 1 {
-            return Err(ImageError::Format(format!("Line length mismatch: {}", line)));
+            return Err(ImageError::Format(format!(
+                "Line length mismatch: {}",
+                line
+            )));
         }
         let data_start = 9; // after : + 2+4+2 chars
         let data_end = data_start + data_chars;
         let mut data_vec = Vec::with_capacity(ll as usize);
         for i in (data_start..data_end).step_by(2) {
-            let byte = u8
-                ::from_str_radix(&line[i..i + 2], 16)
+            let byte = u8::from_str_radix(&line[i..i + 2], 16)
                 .map_err(|_| ImageError::Format("Bad data byte".into()))?;
             data_vec.push(byte);
         }
-        let checksum = u8
-            ::from_str_radix(&line[data_end..data_end + 2], 16)
+        let checksum = u8::from_str_radix(&line[data_end..data_end + 2], 16)
             .map_err(|_| ImageError::Format("Bad checksum".into()))?;
-        let mut sum: u32 =
-            (ll as u32) +
-            ((addr >> 8) as u32) +
-            ((addr & 0xff) as u32) +
-            (rectype as u32) +
-            data_vec
-                .iter()
-                .map(|b| *b as u32)
-                .sum::<u32>();
+        let mut sum: u32 = (ll as u32)
+            + ((addr >> 8) as u32)
+            + ((addr & 0xff) as u32)
+            + (rectype as u32)
+            + data_vec.iter().map(|b| *b as u32).sum::<u32>();
         sum = (!sum + 1) & 0xff;
         if (sum as u8) != checksum {
             return Err(ImageError::Checksum);
@@ -271,14 +285,17 @@ fn load_intel_hex(path: &Path) -> Result<Image, ImageError> {
                 if data_vec.len() != 4 {
                     return Err(ImageError::Format("SLA length != 4".into()));
                 }
-                start_address = Some(
-                    u32::from_be_bytes([data_vec[0], data_vec[1], data_vec[2], data_vec[3]]) as u64
-                );
+                start_address =
+                    Some(
+                        u32::from_be_bytes([data_vec[0], data_vec[1], data_vec[2], data_vec[3]])
+                            as u64,
+                    );
             }
             _ => {
-                return Err(
-                    ImageError::Format(format!("Unknown Intel HEX record type {:02X}", rectype))
-                );
+                return Err(ImageError::Format(format!(
+                    "Unknown Intel HEX record type {:02X}",
+                    rectype
+                )));
             }
         }
     }
@@ -308,8 +325,7 @@ fn load_srec(path: &Path) -> Result<Image, ImageError> {
         if line.len() < 4 {
             return Err(ImageError::Format("SREC too short".into()));
         }
-        let count = u8
-            ::from_str_radix(&line[2..4], 16)
+        let count = u8::from_str_radix(&line[2..4], 16)
             .map_err(|_| ImageError::Format("Bad count".into()))? as usize;
         // Remaining characters should be count bytes (addr+data+checksum) *2 hex chars
         let expected_hex_len = 4 + count * 2; // 'Sx' + count(2) + payload(count bytes *2)
@@ -320,9 +336,8 @@ fn load_srec(path: &Path) -> Result<Image, ImageError> {
         let mut payload = Vec::with_capacity(count);
         for i in (0..payload_hex.len()).step_by(2) {
             payload.push(
-                u8
-                    ::from_str_radix(&payload_hex[i..i + 2], 16)
-                    .map_err(|_| ImageError::Format("Bad byte".into()))?
+                u8::from_str_radix(&payload_hex[i..i + 2], 16)
+                    .map_err(|_| ImageError::Format("Bad byte".into()))?,
             );
         }
         if payload.is_empty() {
@@ -343,14 +358,17 @@ fn load_srec(path: &Path) -> Result<Image, ImageError> {
             '1' => (2, false), // 16-bit address
             '2' => (3, false), // 24-bit address
             '3' => (4, false), // 32-bit address
-            '7' => (4, true), // start address 32-bit
-            '8' => (3, true), // start address 24-bit
-            '9' => (2, true), // start address 16-bit
+            '7' => (4, true),  // start address 32-bit
+            '8' => (3, true),  // start address 24-bit
+            '9' => (2, true),  // start address 16-bit
             '0' => {
                 continue;
             } // header - ignore
             _ => {
-                return Err(ImageError::Format(format!("Unsupported SREC type {}", rectype)));
+                return Err(ImageError::Format(format!(
+                    "Unsupported SREC type {}",
+                    rectype
+                )));
             }
         };
         if payload.len() < addr_len {
@@ -386,7 +404,8 @@ fn load_elf(path: &Path) -> Result<Image, ImageError> {
         }
     }
     if loadable_count > 1 {
-        let all_zero_paddr = elf.program_headers
+        let all_zero_paddr = elf
+            .program_headers
             .iter()
             .filter(|ph| ph.p_type == goblin::elf::program_header::PT_LOAD && ph.p_filesz > 0)
             .all(|ph| ph.p_paddr == 0);
@@ -403,7 +422,11 @@ fn load_elf(path: &Path) -> Result<Image, ImageError> {
             return Err(ImageError::Format("Segment extends past file".into()));
         }
         let seg_bytes = &bytes[ph.p_offset as usize..(ph.p_offset + ph.p_filesz) as usize];
-        let base = if use_vaddr || ph.p_paddr == 0 { ph.p_vaddr } else { ph.p_paddr };
+        let base = if use_vaddr || ph.p_paddr == 0 {
+            ph.p_vaddr
+        } else {
+            ph.p_paddr
+        };
         img.add_section(base, seg_bytes.to_vec(), ph.p_flags as u64);
     }
     if elf.entry != 0 {
@@ -417,7 +440,7 @@ fn load_elf(path: &Path) -> Result<Image, ImageError> {
 fn consolidate_blocks(
     kind: ImageType,
     mut blocks: Vec<(u32, Vec<u8>)>,
-    start_address: Option<u64>
+    start_address: Option<u64>,
 ) -> Result<Image, ImageError> {
     if blocks.is_empty() {
         return Ok(Image {
@@ -441,16 +464,21 @@ fn consolidate_blocks(
             cur_data.extend_from_slice(&data);
         } else {
             // gap -> new section
-            sections.push(ImageSection { base_address: cur_addr, data: cur_data, flags: 0 });
+            sections.push(ImageSection {
+                base_address: cur_addr,
+                data: cur_data,
+                flags: 0,
+            });
             cur_addr = addr as u64;
             cur_data = data;
         }
     }
-    sections.push(ImageSection { base_address: cur_addr, data: cur_data, flags: 0 });
-    let base_address = sections
-        .first()
-        .map(|s| s.base_address as i64)
-        .unwrap_or(0);
+    sections.push(ImageSection {
+        base_address: cur_addr,
+        data: cur_data,
+        flags: 0,
+    });
+    let base_address = sections.first().map(|s| s.base_address as i64).unwrap_or(0);
     Ok(Image {
         image_type: kind,
         sections,

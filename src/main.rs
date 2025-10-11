@@ -1,25 +1,24 @@
-mod serial;
+mod image;
+mod image_reader;
 mod loader;
-mod protocol;
-mod socketio;
 mod models;
 mod msp_target;
-mod image_reader;
-mod image;
+mod protocol;
+mod serial;
+mod socketio;
 // mod elf_reader;
-use std::thread;
-use std::time::Duration;
-use tracing_subscriber::FmtSubscriber;
-use clap::{ Parser, Subcommand };
-use tracing::{ info, error as einfo };
+use clap::{ Args, Parser, Subcommand };
 use models::*;
 use msp_target::*;
-use image_reader::*;
+use std::thread;
+use std::time::{ Duration, Instant };
+use tracing::{ error as einfo, info, warn };
+use tracing_subscriber::FmtSubscriber;
 
 #[derive(Parser)]
 #[command(name = "swd-debugger")]
 #[command(about = "ARM Cortex-M SWD Debugger CLI")]
-#[command(version = "1.0")]
+#[command(version)]
 struct Cli {
     /// Serial port path (e.g., /dev/tty.usbmodem1234561)
     #[arg(short, long, default_value = "/dev/tty.usbmodem1234561")]
@@ -59,6 +58,14 @@ enum Commands {
         #[arg(short, long)]
         file: String,
         /// Start address to flash the image (hex format, e.g., 0x00000000)
+        #[arg(short, long, value_parser = parse_hex, default_value = "0x00000000")]
+        address: u32,
+    },
+    Verify {
+        /// Path to the binary image file to verify
+        #[arg(short, long)]
+        file: String,
+        /// Start address to verify the image (hex format, e.g., 0x00000000)
         #[arg(short, long, value_parser = parse_hex, default_value = "0x00000000")]
         address: u32,
     },
@@ -123,6 +130,25 @@ enum Commands {
         #[arg(long, default_value = "0")]
         delay_ms: u64,
     },
+    /// Manage hardware breakpoints via the FPB unit
+    Bp(BreakpointArgs),
+    Step,
+}
+
+#[derive(Args)]
+struct BreakpointArgs {
+    /// Breakpoint address to operate on (hex, e.g. 0x08000100)
+    #[arg(value_parser = parse_hex, value_name = "ADDRESS")]
+    address: Option<u32>,
+    /// Specific comparator slot to use (0-based)
+    #[arg(short = 's', long = "slot")]
+    slot: Option<u8>,
+    /// Clear breakpoint instead of setting it
+    #[arg(long)]
+    clear: bool,
+    /// List current comparator slots
+    #[arg(long)]
+    list: bool,
 }
 
 fn parse_hex(s: &str) -> Result<u32, std::num::ParseIntError> {
@@ -205,6 +231,7 @@ fn get_register_name(reg_index: u32) -> &'static str {
         _ => "UNKNOWN",
     }
 }
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     #[cfg(feature = "cli")]
@@ -212,15 +239,27 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let cli = Cli::parse();
 
         // Set up logging based on verbosity
-        let subscriber = if cli.verbose {
-            FmtSubscriber::builder().with_max_level(tracing::Level::DEBUG).finish()
+        if cli.verbose {
+            tracing::subscriber
+                ::set_global_default(
+                    FmtSubscriber::builder()
+                        .with_max_level(tracing::Level::DEBUG)
+                        .with_target(true)
+                        .finish()
+                )
+                .expect("Failed to set global default subscriber");
         } else {
-            FmtSubscriber::builder().with_max_level(tracing::Level::INFO).finish()
-        };
-
-        tracing::subscriber
-            ::set_global_default(subscriber)
-            .expect("Failed to set global default subscriber");
+            tracing::subscriber
+                ::set_global_default(
+                    FmtSubscriber::builder()
+                        .with_max_level(tracing::Level::INFO)
+                        .without_time()
+                        .with_target(false)
+                        .with_level(false)
+                        .finish()
+                )
+                .expect("Failed to set global default subscriber");
+        }
 
         // Create the serial loader
         let mut debug = match loader::SerialLoader::new(None, cli.baud) {
@@ -308,11 +347,35 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     };
                 }
                 if let Some(info) = mspm0_info {
-                    mspm0_flash(&mut debug, info, &file, "hex");
+                    mspm0_flash(&mut debug, info.clone(), &file, "hex");
+                    match verify_flash(&mut debug, &info, &file, "hex") {
+                        Ok(_) => info!("Firmware flashed and verified successfully."),
+                        Err(e) => einfo!("Firmware verification failed: {}", e),
+                    }
                 } else {
-                    // Err("Target device not probed. Run 'info' command first.".into());
+                    return Err("Target device not probed. Run 'info' command first.".into());
                 }
                 Ok(())
+            }
+            Commands::Verify { file, address } => {
+                info!("Verifying image from {} at address 0x{:08X}...", file, address);
+                if mspm0_info.is_none() {
+                    mspm0_info = match mspm0_probe(&mut debug) {
+                        Ok(info) => Some(info),
+                        Err(e) => {
+                            einfo!("Failed to probe target: {}", e);
+                            None
+                        }
+                    };
+                }
+                if let Some(info) = mspm0_info {
+                    match verify_flash(&mut debug, &info, &file, "hex") {
+                        Ok(_) => Ok(()),
+                        Err(e) => Err(e.into()),
+                    }
+                } else {
+                    Err("Target device not probed. Run 'info' command first.".into())
+                }
             }
             Commands::ReadBytes { address, length } => {
                 info!("Reading from address 0x{:08X}...", address);
@@ -356,7 +419,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 info!("Writing 0x{:08X} to address 0x{:08X}...", value, address);
                 debug.write_word(address, value)
             }
-            Commands::ReadReg { register } => {
+            Commands::ReadReg { register } =>
                 match parse_register_name(&register) {
                     Ok(reg_index) => {
                         info!("Reading register {}...", get_register_name(reg_index));
@@ -373,7 +436,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                         std::process::exit(1);
                     }
                 }
-            }
             Commands::ReadPc => {
                 info!("Reading Program Counter...");
                 match debug.read_pc_register() {
@@ -616,6 +678,52 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     Err(format!("Replay completed with {} failures", failures).into())
                 }
             }
+            Commands::Bp(args) => {
+                if args.list {
+                    let slots = debug.list_breakpoints()?;
+                    for (slot, raw) in slots {
+                        if let Some(addr) = loader::SerialLoader::decode_breakpoint_raw(raw) {
+                            info!("Slot {}: ENABLED at 0x{:08X} (raw 0x{:08X})", slot, addr, raw);
+                        } else if cli.verbose {
+                            info!("Slot {}: disabled", slot);
+                        }
+                    }
+                    Ok(())
+                } else if args.clear {
+                    let (cleared_slot, previous) = debug.clear_breakpoint(args.slot, args.address)?;
+                    if let Some(addr) = previous {
+                        info!(
+                            "Cleared breakpoint slot {} (previously 0x{:08X})",
+                            cleared_slot,
+                            addr
+                        );
+                    } else {
+                        info!("Cleared breakpoint slot {}", cleared_slot);
+                    }
+                    Ok(())
+                } else {
+                    let addr = args.address.ok_or(
+                        "Breakpoint address required. Provide ADDRESS or use --list/--clear"
+                    )?;
+                    debug.halt()?;
+                    let (slot, raw) = debug.set_breakpoint(addr, args.slot)?;
+                    let display_addr = loader::SerialLoader
+                        ::decode_breakpoint_raw(raw)
+                        .unwrap_or(addr);
+                    info!(
+                        "Set breakpoint at 0x{:08X} using slot {} (raw 0x{:08X})",
+                        display_addr,
+                        slot,
+                        raw
+                    );
+                    debug.resume()?;
+                    Ok(())
+                }
+            }
+            Commands::Step => {
+                info!("Single stepping one instruction...");
+                debug.step(true)
+            }
         };
 
         match result {
@@ -633,8 +741,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     #[cfg(feature = "socket")]
     {
-        use socketioxide::SocketIo;
         use axum::routing::get;
+        use socketioxide::SocketIo;
         tracing::subscriber
             ::set_global_default(
                 FmtSubscriber::builder().with_max_level(tracing::Level::INFO).finish()

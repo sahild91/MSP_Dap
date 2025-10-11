@@ -1,6 +1,6 @@
-use serialport::{ SerialPortType, SerialPort };
-use rusb::{ Context, UsbContext };
-use std::io::{ Write, Read };
+use rusb::{Context, UsbContext};
+use serialport::{SerialPort, SerialPortType};
+use std::io::{Read, Write};
 use std::time::Duration;
 use tracing::info;
 
@@ -46,12 +46,17 @@ pub fn connect_to_device() -> Result<Box<dyn SerialPort>, Box<dyn std::error::Er
 
     // If no matching USB port found, try the first available port
     let port_name = target_port.unwrap_or_else(|| {
-        info!("No matching USB port found, using first available port: {}", ports[0].port_name);
+        info!(
+            "No matching USB port found, using first available port: {}",
+            ports[0].port_name
+        );
         ports[0].port_name.clone()
     });
 
     // Open the serial port
-    let port = serialport::new(&port_name, 115200).timeout(Duration::from_millis(1000)).open()?;
+    let port = serialport::new(&port_name, 115200)
+        .timeout(Duration::from_millis(1000))
+        .open()?;
 
     info!("Opened serial port: {}", port_name);
 
@@ -60,7 +65,7 @@ pub fn connect_to_device() -> Result<Box<dyn SerialPort>, Box<dyn std::error::Er
 
 pub fn write_to_device(
     port: &mut Box<dyn SerialPort>,
-    data: &[u8]
+    data: &[u8],
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Send the data
     port.write_all(data)?;
@@ -74,7 +79,7 @@ pub fn write_to_device(
 pub fn read_from_device(
     port: &mut Box<dyn SerialPort>,
     buffer_size: usize,
-    timeout_ms: u64
+    timeout_ms: u64,
 ) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
     // Set read timeout
     port.set_timeout(Duration::from_millis(timeout_ms))?;
@@ -87,7 +92,11 @@ pub fn read_from_device(
         Ok(bytes_read) => {
             if bytes_read > 0 {
                 received_data.extend_from_slice(&buffer[..bytes_read]);
-                info!("Received {} bytes: {:02X?}", bytes_read, &buffer[..bytes_read]);
+                info!(
+                    "Received {} bytes: {:02X?}",
+                    bytes_read,
+                    &buffer[..bytes_read]
+                );
             } else {
                 info!("No data received within timeout period");
             }
@@ -109,7 +118,7 @@ pub fn write_and_read(
     port: &mut Box<dyn SerialPort>,
     data: &[u8],
     read_buffer_size: usize,
-    read_timeout_ms: u64
+    read_timeout_ms: u64,
 ) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
     // Send data first
     write_to_device(port, data)?;
@@ -147,7 +156,7 @@ pub fn check_target_device_connected() -> Result<bool, Box<dyn std::error::Error
 
 // Convenience function to send the specific byte sequence
 pub fn send_debug_sequence(
-    port: &mut Box<dyn SerialPort>
+    port: &mut Box<dyn SerialPort>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let debug_data: [u8; 8] = [0xff, 0xf9, 0x00, 0x02, 0xc2, 0x00, 0xf5, 0xe7];
     write_to_device(port, &debug_data)
@@ -155,7 +164,7 @@ pub fn send_debug_sequence(
 
 // Convenience function to send the specific byte sequence and read response
 pub fn send_debug_sequence_and_read(
-    port: &mut Box<dyn SerialPort>
+    port: &mut Box<dyn SerialPort>,
 ) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
     let debug_data: [u8; 8] = [0xff, 0xf9, 0x00, 0x02, 0xc2, 0x00, 0xf5, 0xe7];
     write_and_read(port, &debug_data, 256, 2000) // 256 byte buffer, 2 second timeout

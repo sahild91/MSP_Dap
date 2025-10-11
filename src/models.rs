@@ -1,4 +1,4 @@
-use serde::{ Deserialize, Serialize };
+use serde::{Deserialize, Serialize};
 use tracing::info;
 
 /// Special value for write_start_alignment and write_end_alignment field

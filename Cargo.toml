@@ -1,6 +1,6 @@
 [package]
 name = "msp_dap_link_via_serial"
-version = "0.1.0"
+version = "0.1.2"
 edition = "2024"
 
 [dependencies]
@@ -23,4 +23,5 @@ tempfile = { version = "3.10", optional = true }
 [features]
 default = ["cli"]
 cli = []
+socket = []
 test-utils = ["tempfile"]

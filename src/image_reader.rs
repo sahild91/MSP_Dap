@@ -1,5 +1,5 @@
-use tracing::{ debug, info };
 use std::collections::HashMap;
+use tracing::{debug, info};
 
 const IMAGE_MAX_ERROR_STRING: usize = 256;
 const IMAGE_MAX_SECTIONS: usize = 512;
@@ -49,14 +49,13 @@ fn identify_image_type(type_string: &str) -> ImageType {
 }
 
 fn read_intel_hex(filename: &str) -> Result<Image, String> {
-    use std::fs;
     use ihex::Reader;
+    use std::fs;
 
     info!("Reading Intel HEX file: {}", filename);
 
     // Read the file content
-    let content = fs
-        ::read_to_string(filename)
+    let content = fs::read_to_string(filename)
         .map_err(|e| format!("Failed to read file {}: {}", filename, e))?;
 
     // Parse the Intel HEX file using the ihex library
@@ -77,7 +76,11 @@ fn read_intel_hex(filename: &str) -> Result<Image, String> {
                 let full_address =
                     extended_linear_address + extended_segment_address + (offset as u32);
 
-                debug!("Data record at offset 0x{:08X}, {} bytes", full_address, value.len());
+                debug!(
+                    "Data record at offset 0x{:08X}, {} bytes",
+                    full_address,
+                    value.len()
+                );
 
                 // Track address range
                 min_address = min_address.min(full_address);
@@ -156,10 +159,7 @@ fn read_intel_hex(filename: &str) -> Result<Image, String> {
     info!(
         "Intel HEX file parsed successfully: {} sections, {} total bytes",
         sections.len(),
-        sections
-            .iter()
-            .map(|s| s.size)
-            .sum::<u32>()
+        sections.iter().map(|s| s.size).sum::<u32>()
     );
 
     Ok(Image {
@@ -210,11 +210,19 @@ pub fn get_image_sections(image: &Image) -> &[ImageSection] {
 }
 
 pub fn get_start_address(image: &Image) -> Option<u32> {
-    if image.start_address_set { Some(image.start_address) } else { None }
+    if image.start_address_set {
+        Some(image.start_address)
+    } else {
+        None
+    }
 }
 
 pub fn get_base_address(image: &Image) -> Option<i64> {
-    if image.base_address_set { Some(image.base_address) } else { None }
+    if image.base_address_set {
+        Some(image.base_address)
+    } else {
+        None
+    }
 }
 
 #[cfg(test)]
@@ -226,8 +234,7 @@ mod tests {
     #[test]
     fn test_intel_hex_parsing() {
         // Create a simple test Intel HEX file
-        let hex_content =
-            ":020000040000FA\n:10000000214601360121470136007EFE09D21940F5\n:10001000194021083014194021083016194021083C\n:00000001FF\n";
+        let hex_content = ":020000040000FA\n:10000000214601360121470136007EFE09D21940F5\n:10001000194021083014194021083016194021083C\n:00000001FF\n";
 
         let test_file = "/tmp/test.hex";
         let mut file = File::create(test_file).unwrap();

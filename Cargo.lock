@@ -716,7 +716,7 @@ dependencies = [
 
 [[package]]
 name = "msp_dap_link_via_serial"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "axum",
  "clap",

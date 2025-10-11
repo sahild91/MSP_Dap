@@ -26,51 +26,51 @@ cargo build --release
 
 ```bash
 # Show help
-./target/release/swd-debugger --help
+swd-debugger --help
 
 # Get target device information
-./target/release/swd-debugger info
+swd-debugger info
 
 # Halt the target processor
-./target/release/swd-debugger halt
+swd-debugger halt
 
 # Resume the target processor
-./target/release/swd-debugger resume
+swd-debugger resume
 
 # Erase flash sectors
-./target/release/swd-debugger erase 0x00000000 0x00000FFF
+swd-debugger erase 0x00000000 0x00000FFF
 
 # Flash a binary file
-./target/release/swd-debugger flash --file firmware.hex --address 0x00000000
+swd-debugger flash --file firmware.hex --address 0x00000000
 
 # Read bytes from memory address
-./target/release/swd-debugger read-bytes 0x20000000 --length 16
+swd-debugger read-bytes 0x20000000 --length 16
 
 # Read word from memory address
-./target/release/swd-debugger read-word 0x20000000
+swd-debugger read-word 0x20000000
 
 # Read multiple words from memory
-./target/release/swd-debugger read-words 0x20000000 --length 4
+swd-debugger read-words 0x20000000 --length 4
 
 # Write to memory address
-./target/release/swd-debugger write 0x20000000 0x12345678
+swd-debugger write 0x20000000 0x12345678
 
 # Read a specific register
-./target/release/swd-debugger read-reg pc
-./target/release/swd-debugger read-reg r0
-./target/release/swd-debugger read-reg sp
+swd-debugger read-reg pc
+swd-debugger read-reg r0
+swd-debugger read-reg sp
 
 # Read Program Counter
-./target/release/swd-debugger read-pc
+swd-debugger read-pc
 
 # Read all registers
-./target/release/swd-debugger read-all
+swd-debugger read-all
 
 # Memory test (SRAM only)
-./target/release/swd-debugger test 0x20000000 --words 16
+swd-debugger test 0x20000000 --words 16
 
 # Replay debug sequence
-./target/release/swd-debugger replay debug_sequence.log --verify
+swd-debugger replay debug_sequence.log --verify
 ```
 
 ### Detailed Commands
@@ -78,49 +78,124 @@ cargo build --release
 #### Device Information
 ```bash
 # Get comprehensive device information
-./target/release/swd-debugger info
+swd-debugger info
 ```
 This command retrieves device ID, trace ID, flash size, SRAM size, and other target-specific information.
 
 #### Flash Operations
 ```bash
 # Erase flash sectors (inclusive range)
-./target/release/swd-debugger erase <first_address> <last_address>
-./target/release/swd-debugger erase 0x00000000 0x00000FFF
+swd-debugger erase <first_address> <last_address>
+swd-debugger erase 0x00000000 0x00000FFF
 
 # Flash binary file to target
-./target/release/swd-debugger flash --file <path> [--address <start_address>]
-./target/release/swd-debugger flash --file firmware.hex --address 0x00000000
+swd-debugger flash --file <path> [--address <start_address>]
+swd-debugger flash --file firmware.hex --address 0x00000000
 ```
 
 #### Memory Operations
 ```bash
 # Read raw bytes from memory
-./target/release/swd-debugger read-bytes <address> [--length <bytes>]
-./target/release/swd-debugger read-bytes 0x20000000 --length 16
+swd-debugger read-bytes <address> [--length <bytes>]
+swd-debugger read-bytes 0x20000000 --length 16
 
 # Read single 32-bit word
-./target/release/swd-debugger read-word <address>
-./target/release/swd-debugger read-word 0x20000000
+swd-debugger read-word <address>
+swd-debugger read-word 0x20000000
 
 # Read multiple 32-bit words
-./target/release/swd-debugger read-words <address> [--length <word_count>]
-./target/release/swd-debugger read-words 0x20000000 --length 4
+swd-debugger read-words <address> [--length <word_count>]
+swd-debugger read-words 0x20000000 --length 4
 
 # Write 32-bit word to memory
-./target/release/swd-debugger write <address> <value>
-./target/release/swd-debugger write 0x20000000 0x12345678
+swd-debugger write <address> <value>
+swd-debugger write 0x20000000 0x12345678
 ```
+
+#### Hardware Breakpoints (FPB)
+
+Use the built-in `bp` command to manage hardware breakpoints via the Flash Patch and Breakpoint (FPB) unit.
+
+```bash
+# Set breakpoint at 0x08000100 (auto-select free slot)
+swd-debugger bp 0x08000100
+
+# Set breakpoint using a specific comparator slot
+swd-debugger bp 0x08000100 --slot 1
+
+# Clear a breakpoint (by slot or address)
+swd-debugger bp --clear --slot 1
+swd-debugger bp --clear 0x08000100
+
+# List current FPB slots
+swd-debugger bp --list
+```
+
+Hardware breakpoints can also be configured manually by reading and writing to the FPB registers.
+
+**FPB Register Addresses:**
+- `0xE0002000`: FP_CTRL (FPB Control register)
+- `0xE0002008`: FP_COMP0 (Breakpoint comparator 0)
+- `0xE000200C`: FP_COMP1 (Breakpoint comparator 1)
+- `0xE0002010`: FP_COMP2 (Breakpoint comparator 2)
+- `0xE0002014`: FP_COMP3 (Breakpoint comparator 3)
+- `0xE0002018`: FP_COMP4 (Breakpoint comparator 4)
+- `0xE000201C`: FP_COMP5 (Breakpoint comparator 5)
+- `0xE0002020`: FP_COMP6 (Breakpoint comparator 6)
+- `0xE0002024`: FP_COMP7 (Breakpoint comparator 7)
+
+```bash
+# Enable FPB unit
+swd-debugger write 0xE0002000 0x3
+
+# Set hardware breakpoint at address 0x00001234 using FP_COMP0
+swd-debugger write 0xE0002008 0x00001235
+
+# Read FP_COMP0 to verify breakpoint is set
+swd-debugger read-word 0xE0002008
+# Expected output: 0x00001235 (address | enable bit)
+
+# Read FPB Control register
+swd-debugger read-word 0xE0002000
+
+# Read all comparator registers individually
+swd-debugger read-word 0xE0002008  # FP_COMP0
+swd-debugger read-word 0xE000200C  # FP_COMP1
+swd-debugger read-word 0xE0002010  # FP_COMP2
+swd-debugger read-word 0xE0002014  # FP_COMP3
+swd-debugger read-word 0xE0002018  # FP_COMP4
+swd-debugger read-word 0xE000201C  # FP_COMP5
+swd-debugger read-word 0xE0002020  # FP_COMP6
+swd-debugger read-word 0xE0002024  # FP_COMP7
+
+# Clear breakpoint (disable FP_COMP0)
+swd-debugger write 0xE0002008 0x0
+
+# Set breakpoint at 0x08000100 using FP_COMP1
+swd-debugger write 0xE000200C 0x08000101
+```
+
+**Breakpoint Register Format (FP_COMPx):**
+- Bits 31-2: Breakpoint address (must be halfword-aligned)
+- Bit 1: Reserved
+- Bit 0: Enable (1 = enabled, 0 = disabled)
+
+**Notes:**
+- Cortex-M0+ typically supports 4 hardware breakpoints
+- Cortex-M3/M4 typically supports 6-8 hardware breakpoints
+- The breakpoint triggers when PC matches the configured address
+- Breakpoint address must be OR'd with 0x1 to enable (set bit 0)
+- To disable, write 0x0 to the comparator register
 
 #### Testing and Debugging
 ```bash
 # Memory read/write test (SRAM regions only)
-./target/release/swd-debugger test [<start_address>] [--words <count>]
-./target/release/swd-debugger test 0x20000000 --words 16
+swd-debugger test [<start_address>] [--words <count>]
+swd-debugger test 0x20000000 --words 16
 
 # Replay debug sequence from log file
-./target/release/swd-debugger replay <log_file> [--verify] [--delay-ms <ms>]
-./target/release/swd-debugger replay debug_sequence.log --verify --delay-ms 10
+swd-debugger replay <log_file> [--verify] [--delay-ms <ms>]
+swd-debugger replay debug_sequence.log --verify --delay-ms 10
 ```
 
 The `test` command performs a comprehensive read/write test on SRAM memory to verify connectivity and data integrity. The `replay` command can execute sequences of memory operations from OpenOCD-style debug logs.
@@ -135,19 +210,19 @@ The `test` command performs a comprehensive read/write test on SRAM memory to ve
 
 ```bash
 # Use different serial port
-./target/release/swd-debugger -p /dev/ttyUSB0 halt
+swd-debugger -p /dev/ttyUSB0 halt
 
 # Use different baud rate with verbose output
-./target/release/swd-debugger -b 9600 -v read-all
+swd-debugger -b 9600 -v read-all
 
 # Read memory with custom port
-./target/release/swd-debugger -p /dev/ttyACM0 read-word 0x08000000
+swd-debugger -p /dev/ttyACM0 read-word 0x08000000
 
 # Flash firmware with verbose output
-./target/release/swd-debugger -v flash --file main.hex
+swd-debugger -v flash --file main.hex
 
 # Run memory test on custom SRAM range
-./target/release/swd-debugger test 0x20001000 --words 32
+swd-debugger test 0x20001000 --words 32
 ```
 
 ### Register Names
@@ -168,12 +243,12 @@ Both hexadecimal (with `0x` prefix) and decimal numbers are supported:
 
 ```bash
 # Hexadecimal
-./target/release/swd-debugger read-word 0x20000000
-./target/release/swd-debugger write 0x20000000 0x12345678
+swd-debugger read-word 0x20000000
+swd-debugger write 0x20000000 0x12345678
 
 # Decimal
-./target/release/swd-debugger read-word 536870912
-./target/release/swd-debugger write 536870912 305419896
+swd-debugger read-word 536870912
+swd-debugger write 536870912 305419896
 ```
 
 ## Error Handling
